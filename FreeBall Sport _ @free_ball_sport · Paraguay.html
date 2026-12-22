@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="es-PY">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreeBall Sport | @free_ball_sport · Paraguay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --navy: #142B50;
+      --navy-hover: #0E203D;
+      --orange: #E9762B;
+      --orange-hover: #D2631C;
+      --cream: #F7F6F0;
+      --white: #FFFFFF;
+      --border: #E2E0D6;
+      --text-main: #142B50;
+      --text-secondary: #525B6B;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 4px 18px rgba(20, 43, 80, 0.06);
+      --transition: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--cream);
+      color: var(--text-main);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, a {
+      font-family: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* =========================================
+       BARRA SUPERIOR (VISIBLE FUERA DE INICIO)
+       ========================================= */
+    .topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar.visible {
+      display: block;
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-back-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--white);
+      color: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      transition: all var(--transition);
+    }
+
+    .btn-back-outline:hover {
+      border-color: var(--navy);
+      background: var(--cream);
+    }
+
+    .topbar-brand {
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+    }
+
+    .topbar-brand span {
+      color: var(--orange);
+    }
+
+    .quick-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .quick-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .quick-nav-btn {
+      flex: 0 0 auto;
+      background: var(--cream);
+      color: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .quick-nav-btn:hover {
+      border-color: var(--navy);
+    }
+
+    .quick-nav-btn.active {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+
+    /* =========================================
+       CONTENEDOR Y VISTAS SEPARADAS (SPA)
+       ========================================= */
+    .app-container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =========================================
+       JERARQUÍA ESTRICTA DE BOTONES
+       - Naranja: SOLO acción principal
+       - Azul marino: Categorías / Talles / WhatsApp producto
+       - Borde fino: Volver
+       ========================================= */
+    .btn-action-orange {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--orange);
+      color: var(--white);
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 13px 22px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      transition: background var(--transition), transform var(--transition);
+    }
+
+    .btn-action-orange:hover {
+      background: var(--orange-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-navy {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      background: var(--navy);
+      color: var(--white);
+      border: 1px solid var(--navy);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      text-align: center;
+      transition: background var(--transition), transform var(--transition);
+    }
+
+    .btn-navy:hover {
+      background: var(--navy-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-hero-wa {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: var(--radius-pill);
+      padding: 12px 20px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      transition: background var(--transition);
+    }
+
+    .btn-hero-wa:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* =========================================
+       PLACEHOLDER LIMPIO DE IMAGEN
+       ========================================= */
+    .media-box {
+      width: 100%;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .media-box img {
+      object-fit: contain;
+      background: #FFFFFF;
+      padding: 12px;
+    }
+
+    .media-placeholder {
+      width: 100%;
+      height: 100%;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      color: var(--text-secondary);
+      background: repeating-linear-gradient(
+        -45deg,
+        #FBFBF8,
+        #FBFBF8 10px,
+        #F4F2EA 10px,
+        #F4F2EA 20px
+      );
+    }
+
+    .media-placeholder-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--navy);
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .media-placeholder-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.3;
+    }
+
+    .media-placeholder-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================
+       PANTALLA 1: INICIO
+       ========================================= */
+    .home-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--navy);
+    }
+
+    .brand-title span {
+      color: var(--orange);
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .hero {
+      background: var(--navy);
+      color: var(--white);
+      border-radius: var(--radius-lg);
+      border-bottom: 5px solid var(--orange);
+      padding: 24px 20px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-pill {
+      display: inline-block;
+      background: rgba(233, 118, 43, 0.2);
+      color: #FFB482;
+      border: 1px solid rgba(233, 118, 43, 0.5);
+      border-radius: var(--radius-pill);
+      padding: 4px 11px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 6.2vw, 2.5rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 span {
+      color: var(--orange);
+    }
+
+    .hero p {
+      font-size: 0.94rem;
+      color: #DCE3F0;
+      max-width: 540px;
+      margin-bottom: 18px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .trust-band {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      text-align: center;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 20px;
+    }
+
+    .trust-band .dot {
+      color: var(--orange);
+      margin: 0 6px;
+    }
+
+    .home-section-head {
+      margin-bottom: 12px;
+    }
+
+    .home-section-head h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .home-section-head p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .home-cat-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .home-cat-card.featured {
+      grid-column: span 2;
+    }
+
+    .home-cat-card .media-box {
+      aspect-ratio: 16 / 10;
+    }
+
+    .home-cat-card.featured .media-box {
+      aspect-ratio: 16 / 8;
+    }
+
+    .home-cat-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .home-cat-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--orange);
+    }
+
+    .home-cat-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.15;
+    }
+
+    .home-cat-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .home-encargos-banner {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--orange);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .home-encargos-banner h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 2px;
+    }
+
+    .home-encargos-banner p {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .home-encargos-banner .btn-navy {
+      width: auto;
+      padding: 10px 18px;
+    }
+
+    /* =========================================
+       CABECERAS DE PANTALLAS INTERNAS
+       ========================================= */
+    .screen-head {
+      margin: 4px 0 16px;
+    }
+
+    .screen-eyebrow {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--orange);
+      margin-bottom: 4px;
+    }
+
+    .screen-title {
+      font-size: clamp(1.5rem, 5vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--navy);
+      line-height: 1.12;
+      margin-bottom: 4px;
+    }
+
+    .screen-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================
+       CALZADOS: FILTRO POR TALLE
+       ========================================= */
+    .size-filter-box {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--navy);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 20px;
+    }
+
+    .size-filter-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .size-filter-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .size-filter-count {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--orange);
+    }
+
+    .size-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .size-pill-btn {
+      background: var(--cream);
+      color: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: all var(--transition);
+    }
+
+    .size-pill-btn:hover {
+      border-color: var(--navy);
+    }
+
+    .size-pill-btn.active {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+
+    .size-group {
+      margin-bottom: 28px;
+    }
+
+    .size-group-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--navy);
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    .size-group-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .size-group-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--orange);
+    }
+
+    .size-group-footer {
+      display: flex;
+      justify-content: center;
+      margin-top: 14px;
+    }
+
+    /* =========================================
+       GRILLAS Y TARJETAS DE PRODUCTOS
+       ========================================= */
+    .products-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    /* Cuando un talle tiene 1 solo modelo: centrar tarjeta */
+    .products-grid.single-centered {
+      grid-template-columns: 1fr;
+      max-width: 420px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .product-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-soft);
+    }
+
+    /* Proporciones de fotos por categoría */
+    .ratio-calzados .media-box     { aspect-ratio: 4 / 3; }
+    .ratio-indumentaria .media-box { aspect-ratio: 3 / 4; }
+    .ratio-rodilleras .media-box   { aspect-ratio: 1 / 1; }
+    .ratio-mochilas .media-box     { aspect-ratio: 1 / 1; }
+    .ratio-accesorios .media-box   { aspect-ratio: 1 / 1; }
+
+    .card-body {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-brand {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--orange);
+      margin-bottom: 3px;
+    }
+
+    .card-model {
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .shoe-cm {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 2px;
+    }
+
+    .shoe-equiv {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+
+    .meta-pill {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+    }
+
+    .meta-label {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 1px;
+    }
+
+    .meta-value {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .card-desc {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.48;
+      margin-bottom: 14px;
+      flex: 1;
+    }
+
+    /* =========================================
+       PANTALLA ENCARGOS Y ENVÍOS
+       ========================================= */
+    .encargos-card {
+      background: var(--navy);
+      color: var(--white);
+      border-radius: var(--radius-lg);
+      border-left: 6px solid var(--orange);
+      padding: 24px 20px;
+      margin-bottom: 16px;
+    }
+
+    .encargos-card h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .encargos-card p {
+      font-size: 0.94rem;
+      color: #DCE3F0;
+      margin-bottom: 18px;
+      max-width: 600px;
+    }
+
+    .encargos-steps {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .encargo-step-box {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+    }
+
+    .encargo-step-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--orange);
+      margin-bottom: 4px;
+    }
+
+    .encargo-step-box h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .encargo-step-box p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .screen-footer-actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 22px;
+    }
+
+    .brand-footer-note {
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-top: 18px;
+    }
+
+    /* =========================================
+       RESPONSIVE TABLET / DESKTOP
+       ========================================= */
+    @media (min-width: 640px) {
+      .hero {
+        padding: 34px 28px;
+      }
+
+      .home-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+
+      .home-cat-card.featured {
+        grid-column: span 1;
+      }
+
+      .home-cat-card.featured .media-box {
+        aspect-ratio: 16 / 10;
+      }
+
+      .products-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+      }
+
+      .encargos-steps {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 900px) {
+      .products-grid.cols-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR FIJA (VISIBLE EN TODAS LAS PANTALLAS EXCEPTO INICIO) -->
+  <header id="topbar" class="topbar" aria-label="Navegación principal">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <button type="button" class="btn-back-outline" onclick="navigateTo('inicio')">← Inicio</button>
+        <div class="topbar-brand">FreeBall <span>Sport</span></div>
+      </div>
+      <nav class="quick-nav" aria-label="Categorías rápidas">
+        <button type="button" class="quick-nav-btn" data-screen="calzados" onclick="navigateTo('calzados')">Calzados</button>
+        <button type="button" class="quick-nav-btn" data-screen="indumentaria" onclick="navigateTo('indumentaria')">Indumentaria</button>
+        <button type="button" class="quick-nav-btn" data-screen="rodilleras" onclick="navigateTo('rodilleras')">Rodilleras</button>
+        <button type="button" class="quick-nav-btn" data-screen="mochilas" onclick="navigateTo('mochilas')">Mochilas</button>
+        <button type="button" class="quick-nav-btn" data-screen="accesorios" onclick="navigateTo('accesorios')">Accesorios</button>
+        <button type="button" class="quick-nav-btn" data-screen="encargos" onclick="navigateTo('encargos')">Encargos y Envíos</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-container">
+
+    <!-- =====================================
+         PANTALLA 1: INICIO
+         ===================================== -->
+    <section id="screen-inicio" class="screen active" aria-label="Inicio">
+      <div class="home-header">
+        <div>
+          <div class="brand-title">FreeBall <span>Sport</span></div>
+          <div class="brand-sub">@free_ball_sport · Paraguay</div>
+        </div>
+        <button type="button" class="btn-back-outline" onclick="navigateTo('encargos')">Envíos y encargos</button>
+      </div>
+
+      <div class="hero">
+        <span class="hero-pill">Equipamiento deportivo · Paraguay</span>
+        <h1>Entrá a la cancha con el <span>equipo correcto</span></h1>
+        <p>Calzados, indumentaria, rodilleras, mochilas y accesorios seleccionados para que rindas al máximo. Elegí tu categoría y consultanos al toque.</p>
+        <div class="hero-actions">
+          <button type="button" class="btn-action-orange" onclick="navigateTo('calzados')">Ver Calzados →</button>
+          <a class="btn-hero-wa" href="https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20quiero%20hacer%20una%20consulta" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="trust-band">
+        34 modelos en calzados <span class="dot">·</span> Envíos a todo Paraguay <span class="dot">·</span> Pedidos por encargo 18 a 25 días
+      </div>
+
+      <div class="home-section-head">
+        <h2>Explorá por rubro</h2>
+        <p>Tocá una categoría para abrir su catálogo independiente.</p>
+      </div>
+
+      <!-- Se renderiza dinámicamente desde HOME_RUBROS -->
+      <div id="home-rubros-grid" class="home-grid"></div>
+
+      <div class="home-encargos-banner">
+        <div>
+          <h3>¿Buscás un modelo específico por encargo?</h3>
+          <p>Demora aproximada de 18 a 25 días · Envíos a todo Paraguay.</p>
+        </div>
+        <button type="button" class="btn-navy" onclick="navigateTo('encargos')">Ver Encargos y Envíos →</button>
+      </div>
+
+      <p class="brand-footer-note">FreeBall Sport · @free_ball_sport · Paraguay</p>
+    </section>
+
+    <!-- =====================================
+         PANTALLA 2: CALZADOS (34 MODELOS)
+         ===================================== -->
+    <section id="screen-calzados" class="screen" aria-label="Calzados">
+      <div class="screen-head">
+        <p class="screen-eyebrow">01 · Catálogo de Calzados</p>
+        <h2 class="screen-title">Elegí tu talle en centímetros</h2>
+        <p class="screen-desc">Filtrá del 23,5 cm al 31 cm y consultá disponibilidad al instante por WhatsApp.</p>
+      </div>
+
+      <div id="calzados-filter-anchor" class="size-filter-box">
+        <div class="size-filter-head">
+          <span class="size-filter-title">Filtrar por talle (cm)</span>
+          <span id="calzados-active-count" class="size-filter-count">34 modelos</span>
+        </div>
+        <div id="size-filter-pills" class="size-pills"></div>
+      </div>
+
+      <div id="calzados-results"></div>
+    </section>
+
+    <!-- =====================================
+         PANTALLA 3: INDUMENTARIA
+         ===================================== -->
+    <section id="screen-indumentaria" class="screen" aria-label="Indumentaria">
+      <div class="screen-head">
+        <p class="screen-eyebrow">02 · Indumentaria</p>
+        <h2 class="screen-title">Indumentaria deportiva</h2>
+        <p class="screen-desc">Remeras, shorts y conjuntos pensados para entrenar y competir con total comodidad.</p>
+      </div>
+      <div id="grid-indumentaria" class="products-grid ratio-indumentaria"></div>
+      <div class="screen-footer-actions">
+        <button type="button" class="btn-back-outline" onclick="navigateTo('inicio')">← Inicio</button>
+      </div>
+    </section>
+
+    <!-- =====================================
+         PANTALLA 4: RODILLERAS
+         ===================================== -->
+    <section id="screen-rodilleras" class="screen" aria-label="Rodilleras">
+      <div class="screen-head">
+        <p class="screen-eyebrow">03 · Rodilleras</p>
+        <h2 class="screen-title">Rodilleras</h2>
+        <p class="screen-desc">Protección, ajuste firme y amortiguación para defender cada pelota con seguridad.</p>
+      </div>
+      <div id="grid-rodilleras" class="products-grid ratio-rodilleras"></div>
+      <div class="screen-footer-actions">
+        <button type="button" class="btn-back-outline" onclick="navigateTo('inicio')">← Inicio</button>
+      </div>
+    </section>
+
+    <!-- =====================================
+         PANTALLA 5: MOCHILAS
+         ===================================== -->
+    <section id="screen-mochilas" class="screen" aria-label="Mochilas">
+      <div class="screen-head">
+        <p class="screen-eyebrow">04 · Mochilas</p>
+        <h2 class="screen-title">Mochilas deportivas</h2>
+        <p class="screen-desc">Capacidad, organización y materiales resistentes para llevar tu calzado y equipo completo.</p>
+      </div>
+      <div id="grid-mochilas" class="products-grid ratio-mochilas"></div>
+      <div class="screen-footer-actions">
+        <button type="button" class="btn-back-outline" onclick="navigateTo('inicio')">← Inicio</button>
+      </div>
+    </section>
+
+    <!-- =====================================
+         PANTALLA 6: ACCESORIOS
+         ===================================== -->
+    <section id="screen-accesorios" class="screen" aria-label="Accesorios">
+      <div class="screen-head">
+        <p class="screen-eyebrow">05 · Accesorios</p>
+        <h2 class="screen-title">Accesorios</h2>
+        <p class="screen-desc">Medias, muñequeras, mangas y complementos que suman rendimiento en cada partido.</p>
+      </div>
+      <div id="grid-accesorios" class="products-grid ratio-accesorios"></div>
+      <div class="screen-footer-actions">
+        <button type="button" class="btn-back-outline" onclick="navigateTo('inicio')">← Inicio</button>
+      </div>
+    </section>
+
+    <!-- =====================================
+         PANTALLA 7: ENCARGOS Y ENVÍOS
+         ===================================== -->
+    <section id="screen-encargos" class="screen" aria-label="Encargos y Envíos">
+      <div class="screen-head">
+        <p class="screen-eyebrow">06 · Servicio personalizado</p>
+        <h2 class="screen-title">Encargos y Envíos</h2>
+        <p class="screen-desc">Traemos tu modelo ideal a pedido y despachamos a todo el país.</p>
+      </div>
+
+      <div class="encargos-card">
+        <h2>¿Buscás un modelo, color o talle especial?</h2>
+        <p>
+          Trabajamos con <strong>pedidos por encargo con una demora aproximada de 18 a 25 días</strong> y realizamos <strong>envíos a todo Paraguay</strong>. Mandanos la foto o referencia de lo que buscás y te cotizamos al instante.
+        </p>
+        <a
+          class="btn-action-orange"
+          href="https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20quiero%20cotizar%20un%20pedido%20por%20encargo"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Cotizar por encargo →</a>
+      </div>
+
+      <div class="encargos-steps">
+        <div class="encargo-step-box">
+          <div class="encargo-step-tag">Paso 1 · Cotización</div>
+          <h3>Escribinos por WhatsApp</h3>
+          <p>Envianos la marca, modelo, color y talle en centímetros que estás buscando al +595 984 802 844.</p>
+        </div>
+        <div class="encargo-step-box">
+          <div class="encargo-step-tag">Paso 2 · Encargo</div>
+          <h3>Plazo de 18 a 25 días</h3>
+          <p>Confirmamos tu pedido y gestionamos la importación con seguimiento hasta su llegada.</p>
+        </div>
+        <div class="encargo-step-box">
+          <div class="encargo-step-tag">Paso 3 · Entrega</div>
+          <h3>Envíos a todo Paraguay</h3>
+          <p>Coordinamos la entrega en tu ciudad para que recibas tu equipamiento sin complicaciones.</p>
+        </div>
+      </div>
+
+      <div class="screen-footer-actions">
+        <button type="button" class="btn-back-outline" onclick="navigateTo('inicio')">← Inicio</button>
+      </div>
+
+      <p class="brand-footer-note">FreeBall Sport · @free_ball_sport · Paraguay</p>
+    </section>
+
+  </main>
+
+  <script>
+    /* =====================================================================
+       CONFIGURACIÓN GENERAL DE WHATSAPP Y PORTADA
+       - Cambiá las URLs en `image` (ej: "fotos/remera1.jpg" o URL https://...)
+       - Si `image` queda vacío (""), se muestra un recuadro placeholder limpio.
+       ===================================================================== */
+    const WHATSAPP_NUMBER = "595984802844";
+
+    const HOME_RUBROS = [
+      {
+        id: "calzados",
+        tag: "34 modelos · 23,5 a 31 cm",
+        title: "Calzados",
+        desc: "Filtrá directo por tu talle en centímetros.",
+        buttonLabel: "Ver Calzados →",
+        image: "",
+        featured: true
+      },
+      {
+        id: "indumentaria",
+        tag: "En cancha y entrenamiento",
+        title: "Indumentaria",
+        desc: "Remeras, shorts y conjuntos deportivos.",
+        buttonLabel: "Ver Indumentaria →",
+        image: "",
+        featured: false
+      },
+      {
+        id: "rodilleras",
+        tag: "Protección total",
+        title: "Rodilleras",
+        desc: "Soporte y amortiguación en cada jugada.",
+        buttonLabel: "Ver Rodilleras →",
+        image: "",
+        featured: false
+      },
+      {
+        id: "mochilas",
+        tag: "Llevá todo ordenado",
+        title: "Mochilas",
+        desc: "Espaciosas y resistentes para tu equipo.",
+        buttonLabel: "Ver Mochilas →",
+        image: "",
+        featured: false
+      },
+      {
+        id: "accesorios",
+        tag: "Completá tu kit",
+        title: "Accesorios",
+        desc: "Medias, muñequeras, mangas y vendajes.",
+        buttonLabel: "Ver Accesorios →",
+        image: "",
+        featured: false
+      }
+    ];
+
+    /* =====================================================================
+       CATÁLOGO DE CALZADOS (34 FICHAS EXACTAS DEL ARCHIVO ORIGINAL)
+       - No modificar equivalencias ni textos (Foto #18 = US 12 · EU 46).
+       - Para poner foto real, completá el campo `image` de cada ficha.
+       ===================================================================== */
+    const CALZADOS = [
+      { id: "01", brand: "Adidas", model: "Crazyflight 6", cm: "23,5 cm", equiv: "US 5.5 · EU 38", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Adidas%20Crazyflight%206%20talle%2023%2C5%20cm" },
+
+      { id: "02", brand: "Mizuno", model: "Lightning Z4", cm: "24 cm", equiv: "US 6 · EU 39", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Mizuno%20Lightning%20Z4%20talle%2024%20cm" },
+      { id: "03", brand: "Adidas", model: "Crazyflight", cm: "24 cm", equiv: "US 6 · EU 38 2/3", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Adidas%20Crazyflight%20talle%2024%20cm" },
+      { id: "04", brand: "Nike", model: "React Hyperset", cm: "24 cm", equiv: "US 6 · EU 38.5", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Nike%20React%20Hyperset%20talle%2024%20cm" },
+
+      { id: "05", brand: "Mizuno", model: "Momentum 3", cm: "24,5 cm", equiv: "US 6.5 · EU 38.5", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Mizuno%20Momentum%203%20talle%2024%2C5%20cm" },
+
+      { id: "06", brand: "Mizuno", model: "Momentum Elite", cm: "25,5 cm", equiv: "US 7.5 · EU 40", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Mizuno%20Momentum%20Elite%20talle%2025%2C5%20cm" },
+      { id: "07", brand: "Nike", model: "Court Air Zoom Vapor Pro", cm: "25,5 cm", equiv: "US 7.5 · EU 40.5", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Nike%20Court%20Air%20Zoom%20Vapor%20Pro%20talle%2025%2C5%20cm" },
+      { id: "08", brand: "ASICS", model: "Net Burner Ballistic", cm: "25,5 cm", equiv: "US 7.5 · EU 40.5", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20ASICS%20Net%20Burner%20Ballistic%20talle%2025%2C5%20cm" },
+
+      { id: "09", brand: "Adidas", model: "Court Stabil", cm: "26 cm", equiv: "US 8 · EU 41 1/3", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Adidas%20Court%20Stabil%20talle%2026%20cm" },
+      { id: "10", brand: "Adidas", model: "Daily 4.0", cm: "26 cm", equiv: "US 8 · EU 41 1/3", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Adidas%20Daily%204.0%20talle%2026%20cm" },
+      { id: "11", brand: "Adidas", model: "Lightblaze", cm: "26 cm", equiv: "US 8 · EU 41 1/3", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Adidas%20Lightblaze%20talle%2026%20cm" },
+
+      { id: "12", brand: "Adidas", model: "Lightblaze", cm: "26,5 cm", equiv: "US 8.5 · EU 42", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Adidas%20Lightblaze%20talle%2026%2C5%20cm" },
+
+      { id: "13", brand: "Adidas", model: "Crazyflight", cm: "27 cm", equiv: "US 9 · EU 42 2/3", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Adidas%20Crazyflight%20talle%2027%20cm" },
+      { id: "14", brand: "Adidas", model: "Novaflight 2", cm: "27 cm", equiv: "US 9 · EU 42 2/3", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Adidas%20Novaflight%202%20talle%2027%20cm" },
+
+      { id: "15", brand: "Nike", model: "JA 3 “Max Volume”", cm: "27,5 cm", equiv: "US 9.5 · EU 43", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Nike%20JA%203%20Max%20Volume%20talle%2027%2C5%20cm" },
+
+      { id: "16", brand: "Adidas", model: "Daily 4.0", cm: "28 cm", equiv: "US 10 · EU 44", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Adidas%20Daily%204.0%20talle%2028%20cm" },
+      { id: "17", brand: "Adidas", model: "Court Stabil", cm: "28 cm", equiv: "US 10 · EU 44", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Adidas%20Court%20Stabil%20talle%2028%20cm" },
+      { id: "18", brand: "Nike", model: "React Hyperset 2", cm: "28 cm", equiv: "US 12 · EU 46", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Nike%20React%20Hyperset%202%20talle%2028%20cm" },
+
+      { id: "19", brand: "Adidas", model: "Daily 4.0", cm: "28,5 cm", equiv: "US 10.5 · EU 44 2/3", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Adidas%20Daily%204.0%20talle%2028%2C5%20cm" },
+      { id: "20", brand: "Nike", model: "React Hyperset 2", cm: "28,5 cm", equiv: "US 10.5 · EU 44.5", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Nike%20React%20Hyperset%202%20talle%2028%2C5%20cm" },
+      { id: "21", brand: "Adidas", model: "Crazyflight Mid", cm: "28,5 cm", equiv: "US 10.5 · EU 44 2/3", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Adidas%20Crazyflight%20Mid%20talle%2028%2C5%20cm" },
+      { id: "22", brand: "Adidas", model: "Crazyflight 6 Mid", cm: "28,5 cm", equiv: "US 10.5 · EU 44 2/3", variantNote: "Variante A", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Adidas%20Crazyflight%206%20Mid%20talle%2028%2C5%20cm" },
+      { id: "23", brand: "Adidas", model: "Crazyflight 6 Mid", cm: "28,5 cm", equiv: "US 10.5 · EU 44 2/3", variantNote: "Variante B", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Adidas%20Crazyflight%206%20Mid%20talle%2028%2C5%20cm" },
+
+      { id: "24", brand: "Nike", model: "React Hyperset", cm: "29 cm", equiv: "US 11 · EU 45", variantNote: "Variante A", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Nike%20React%20Hyperset%20talle%2029%20cm" },
+      { id: "25", brand: "Nike", model: "React Hyperset", cm: "29 cm", equiv: "US 11 · EU 45", variantNote: "Variante B", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Nike%20React%20Hyperset%20talle%2029%20cm" },
+      { id: "26", brand: "Adidas", model: "Daily 4.0", cm: "29 cm", equiv: "US 11 · EU 45 1/3", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Adidas%20Daily%204.0%20talle%2029%20cm" },
+      { id: "27", brand: "Adidas", model: "Crazyflight 6 Mid", cm: "29 cm", equiv: "US 11 · EU 45 1/3", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Adidas%20Crazyflight%206%20Mid%20talle%2029%20cm" },
+
+      { id: "28", brand: "Nike", model: "React Hyperset 2", cm: "29,5 cm", equiv: "US 11.5 · EU 45.5", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Nike%20React%20Hyperset%202%20talle%2029%2C5%20cm" },
+      { id: "29", brand: "Adidas", model: "Crazyflight 6 Mid", cm: "29,5 cm", equiv: "US 11.5 · EU 46", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Adidas%20Crazyflight%206%20Mid%20talle%2029%2C5%20cm" },
+      { id: "30", brand: "Mizuno", model: "Wave Momentum 3", cm: "29,5 cm", equiv: "US 11.5 · EU 45", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Mizuno%20Wave%20Momentum%203%20talle%2029%2C5%20cm" },
+
+      { id: "31", brand: "Adidas", model: "Court Stabil", cm: "30 cm", equiv: "US 12 · EU 46 2/3", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Adidas%20Court%20Stabil%20talle%2030%20cm" },
+      { id: "32", brand: "Adidas", model: "Crazyflight 6 Mid", cm: "30 cm", equiv: "US 12 · EU 46 2/3", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Adidas%20Crazyflight%206%20Mid%20talle%2030%20cm" },
+      { id: "33", brand: "Nike", model: "React Hyperset 2", cm: "30 cm", equiv: "US 12 · EU 46", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Nike%20React%20Hyperset%202%20talle%2030%20cm" },
+
+      { id: "34", brand: "Adidas", model: "Crazyflight Mid", cm: "31 cm", equiv: "US 13 · EU 48", image: "", waUrl: "https://wa.me/595984802844?text=Hola%20FreeBall%20Sport%2C%20consulto%20por%20Adidas%20Crazyflight%20Mid%20talle%2031%20cm" }
+    ];
+
+    /* =====================================================================
+       FICHAS EDITABLES: INDUMENTARIA, RODILLERAS, MOCHILAS Y ACCESORIOS
+       (6 productos por rubro · Editá marca, modelo, color, tamaño, descripción e imagen)
+       ===================================================================== */
+    const CATALOGO_CATEGORIAS = {
+      indumentaria: [
+        {
+          image: "",
+          brand: "Errea",
+          model: "Camiseta Match Pro",
+          color: "Verde neón",
+          size: "S / M / L",
+          description: "Tejido técnico microperforado de secado rápido que mantiene la frescura en partidos intensos. Costuras planas antiroce y corte atlético para moverte con total libertad."
+        },
+        {
+          image: "",
+          brand: "Errea",
+          model: "Short Competición",
+          color: "Azul marino",
+          size: "S / M / L / XL",
+          description: "Tela liviana y elástica con cintura firme que acompaña cada salto y desplazamiento lateral. Resistente al uso diario en entrenamientos y torneos."
+        },
+        {
+          image: "",
+          brand: "Mizuno",
+          model: "Remera Training Dry",
+          color: "Blanco / Azul",
+          size: "S / M / L",
+          description: "Confección respirable que evacua la humedad con rapidez y evita el peso extra por sudor. Calce cómodo ideal para cancha cubierta o entrenamiento funcional."
+        },
+        {
+          image: "",
+          brand: "Adidas",
+          model: "Top Deportivo Court",
+          color: "Negro",
+          size: "XS / S / M / L",
+          description: "Sujeción media-alta con banda inferior suave y espalda deportiva para máxima amplitud de hombros. Terminaciones limpias y durabilidad lavado tras lavado."
+        },
+        {
+          image: "",
+          brand: "Nike",
+          model: "Calza Corta Pro",
+          color: "Negro",
+          size: "XS / S / M / L",
+          description: "Compresión ligera que brinda soporte muscular sin limitar la flexibilidad en defensa. Cintura ancha que permanece en su lugar durante todo el partido."
+        },
+        {
+          image: "",
+          brand: "Errea",
+          model: "Conjunto Abrigo Team",
+          color: "Azul marino / Naranja",
+          size: "S / M / L / XL",
+          description: "Campera y pantalón de entrada en calor con cierres reforzados y tela suave de alta resistencia. Pensado para mantener la temperatura antes de saltar a la cancha."
+        }
+      ],
+
+      rodilleras: [
+        {
+          image: "",
+          brand: "Adidas",
+          model: "Elite Knee Pad",
+          color: "Blanco",
+          size: "S / M / L",
+          description: "Acolchado anatómico de alta densidad que absorbe impactos en caídas y defensas exigentes. Manga elástica respirable con ajuste firme sin enrollarse."
+        },
+        {
+          image: "",
+          brand: "Mizuno",
+          model: "VS-1 Compact",
+          color: "Negro",
+          size: "S / M / L",
+          description: "Espuma moldeada que protege zona frontal y lateral manteniendo un perfil liviano y ágil. Excelente ventilación trasera para evitar acumulación de calor."
+        },
+        {
+          image: "",
+          brand: "ASICS",
+          model: "Gel Conform",
+          color: "Negro / Blanco",
+          size: "S / M / L",
+          description: "Núcleo con amortiguación superior pensado para jugadores que exigen máxima protección en parquet. Tela suave al contacto con la piel y gran durabilidad."
+        },
+        {
+          image: "",
+          brand: "Errea",
+          model: "Tokyo Evolution",
+          color: "Azul marino",
+          size: "S / M / L / XL",
+          description: "Espuma de poliuretano de alta resistencia recubierta con algodón elástico de primera calidad. Mantiene su forma y poder de absorción tras múltiples partidos."
+        },
+        {
+          image: "",
+          brand: "Nike",
+          model: "Essential Streak",
+          color: "Negro",
+          size: "S / M / L",
+          description: "Diseño ergonómico de perfil bajo que acompaña la flexión natural de la rodilla. Tejido flexible con tecnología de control de humedad."
+        },
+        {
+          image: "",
+          brand: "Mizuno",
+          model: "LR6 Low Profile",
+          color: "Blanco",
+          size: "S / M / L",
+          description: "Protección segmentada que envuelve la articulación con gran comodidad detrás de la rodilla. Ideal para quienes priorizan movilidad rápida y ligereza."
+        }
+      ],
+
+      mochilas: [
+        {
+          image: "",
+          brand: "Errea",
+          model: "Mochila Thor Team",
+          color: "Azul marino",
+          size: "35 L · 48 x 32 x 22 cm",
+          description: "Compartimento inferior rígido e independiente para guardar tus calzados separados de la ropa. Correas acolchadas, cierres reforzados y base impermeable."
+        },
+        {
+          image: "",
+          brand: "Mizuno",
+          model: "Backpack Indoor Pro",
+          color: "Negro / Naranja",
+          size: "32 L · 47 x 31 x 21 cm",
+          description: "Amplio espacio principal para indumentaria, toalla y botella con bolsillos organizadores frontales. Espaldar ventilado cómodo para traslados diarios o torneos."
+        },
+        {
+          image: "",
+          brand: "Adidas",
+          model: "Bolso Mochila Duffel",
+          color: "Negro / Blanco",
+          size: "40 L · 52 x 28 x 26 cm",
+          description: "Formato versátil con espacio para calzados ventilado y tela anti-desgarro de uso intensivo. Ideal para entrenamientos largos o viajes de fin de semana."
+        },
+        {
+          image: "",
+          brand: "Nike",
+          model: "Hoops Elite Pack",
+          color: "Azul / Negro",
+          size: "32 L · 49 x 29 x 23 cm",
+          description: "Sistema de correas con amortiguación de aire que distribuye el peso de forma pareja. Múltiples cierres con acceso rápido para accesorios y pelota."
+        },
+        {
+          image: "",
+          brand: "Errea",
+          model: "Mochila Booker",
+          color: "Negro",
+          size: "30 L · 45 x 30 x 20 cm",
+          description: "Diseño deportivo compacto con compartimento frontal con cierre y porta botella lateral. Costuras reforzadas pensadas para soportar carga diaria."
+        },
+        {
+          image: "",
+          brand: "ASICS",
+          model: "Court Carrier Bag",
+          color: "Azul marino",
+          size: "34 L · 48 x 32 x 21 cm",
+          description: "Organización interna inteligente con división acolchada y bolsillo especial para zapatillas. Material fácil de limpiar con terminaciones de alta gama."
+        }
+      ],
+
+      accesorios: [
+        {
+          image: "",
+          brand: "Errea",
+          model: "Medias Compresión Pro",
+          color: "Negro",
+          size: "S / M / L",
+          description: "Tejido técnico con arco reforzado y zona acolchada en talón y puntera para absorber impactos. Ajuste anatómico que evita pliegues dentro del calzado."
+        },
+        {
+          image: "",
+          brand: "Nike",
+          model: "Medias Elite Crew",
+          color: "Blanco / Negro",
+          size: "M (38–42) / L (42–46)",
+          description: "Amortiguación zonal de alta densidad y banda de compresión en el empeine para mayor estabilidad. Hilo respirable que mantiene el pie seco."
+        },
+        {
+          image: "",
+          brand: "Mizuno",
+          model: "Mangas de Vóley (Par)",
+          color: "Negro",
+          size: "S / M / L",
+          description: "Protegen el antebrazo en recepciones repetidas ofreciendo compresión suave y cómoda. Tejido elástico transpirable con costura plana duradera."
+        },
+        {
+          image: "",
+          brand: "Adidas",
+          model: "Muñequeras Largas (Par)",
+          color: "Blanco",
+          size: "Único",
+          description: "Mezcla de algodón suave y elastano de gran absorción para secar el sudor al instante. Mantiene su elasticidad tras múltiples lavados."
+        },
+        {
+          image: "",
+          brand: "McDavid",
+          model: "Cinta Tape Deportivo",
+          color: "Blanco",
+          size: "3,8 cm x 13,7 m",
+          description: "Adhesivo de grado deportivo con tracción firme para vendaje preventivo de dedos y tobillos. Fácil de cortar a mano y resistente a la transpiración."
+        },
+        {
+          image: "",
+          brand: "Errea",
+          model: "Botella Térmica Sport",
+          color: "Azul marino / Naranja",
+          size: "750 ml",
+          description: "Boquilla ergonómica de flujo rápido con cuerpo libre de BPA y agarre antideslizante. Práctica para hidratarte en segundos durante los tiempos muertos."
+        }
+      ]
+    };
+
+    /* =====================================================================
+       LÓGICA DE NAVEGACIÓN SPA Y RENDERIZADO
+       ===================================================================== */
+    const CATEGORY_LABELS = {
+      indumentaria: "indumentaria",
+      rodilleras: "rodilleras",
+      mochilas: "mochilas",
+      accesorios: "accesorios"
+    };
+
+    let activeSizeFilter = "all";
+
+    function createMediaHTML(imageSrc, title, subtitle) {
+      if (imageSrc && imageSrc.trim() !== "") {
+        return `<div class="media-box"><img src="${imageSrc}" alt="${title}" loading="lazy" /></div>`;
+      }
+      return `
+        <div class="media-box">
+          <div class="media-placeholder">
+            <div class="media-placeholder-icon">+</div>
+            <div class="media-placeholder-title">${title}</div>
+            <div class="media-placeholder-sub">${subtitle}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHomeRubros() {
+      const container = document.getElementById("home-rubros-grid");
+      container.innerHTML = HOME_RUBROS.map((rubro) => `
+        <article class="home-cat-card ${rubro.featured ? "featured" : ""}">
+          ${createMediaHTML(rubro.image, rubro.title, "Foto de ejemplo · " + rubro.title)}
+          <div class="home-cat-body">
+            <div>
+              <div class="home-cat-tag">${rubro.tag}</div>
+              <h3 class="home-cat-name">${rubro.title}</h3>
+              <p class="home-cat-desc">${rubro.desc}</p>
+            </div>
+            <button type="button" class="btn-navy" onclick="navigateTo('${rubro.id}')">${rubro.buttonLabel}</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function getUniqueSizesInOrder() {
+      const seen = [];
+      CALZADOS.forEach((item) => {
+        if (!seen.includes(item.cm)) seen.push(item.cm);
+      });
+      return seen;
+    }
+
+    function renderSizeFilterPills() {
+      const sizes = getUniqueSizesInOrder();
+      const container = document.getElementById("size-filter-pills");
+      const allBtn = `<button type="button" class="size-pill-btn ${activeSizeFilter === "all" ? "active" : ""}" onclick="setSizeFilter('all')">Ver todos (34)</button>`;
+      const sizeBtns = sizes.map((cm) => `
+        <button type="button" class="size-pill-btn ${activeSizeFilter === cm ? "active" : ""}" onclick="setSizeFilter('${cm}')">${cm}</button>
+      `).join("");
+      container.innerHTML = allBtn + sizeBtns;
+    }
+
+    function createShoeCardHTML(shoe) {
+      const placeholderTitle = `Foto #${shoe.id}: ${shoe.brand} ${shoe.model}`;
+      const placeholderSub = shoe.variantNote ? `${shoe.cm} · ${shoe.variantNote}` : shoe.cm;
+      return `
+        <article class="product-card">
+          ${createMediaHTML(shoe.image, placeholderTitle, placeholderSub)}
+          <div class="card-body">
+            <p class="card-brand">${shoe.brand}</p>
+            <h3 class="card-model">${shoe.model}</h3>
+            <p class="shoe-cm">${shoe.cm}</p>
+            <p class="shoe-equiv">${shoe.equiv}</p>
+            <a class="btn-navy" href="${shoe.waUrl}" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCalzados() {
+      const resultsContainer = document.getElementById("calzados-results");
+      const countLabel = document.getElementById("calzados-active-count");
+      const sizesToRender = activeSizeFilter === "all" ? getUniqueSizesInOrder() : [activeSizeFilter];
+
+      const totalVisible = activeSizeFilter === "all"
+        ? CALZADOS.length
+        : CALZADOS.filter((s) => s.cm === activeSizeFilter).length;
+
+      countLabel.textContent = `${totalVisible} ${totalVisible === 1 ? "modelo" : "modelos"}`;
+
+      resultsContainer.innerHTML = sizesToRender.map((cm) => {
+        const items = CALZADOS.filter((s) => s.cm === cm);
+        const isSingle = items.length === 1;
+        return `
+          <section class="size-group" aria-label="Talle ${cm}">
+            <div class="size-group-head">
+              <h3 class="size-group-title">Talle ${cm}</h3>
+              <span class="size-group-badge">${items.length} ${items.length === 1 ? "modelo" : "modelos"}</span>
+            </div>
+            <div class="products-grid ratio-calzados ${isSingle ? "single-centered" : ""}">
+              ${items.map(createShoeCardHTML).join("")}
+            </div>
+            <div class="size-group-footer">
+              <button type="button" class="btn-back-outline" onclick="scrollToSizeFilter()">↑ Cambiar talle</button>
+            </div>
+          </section>
+        `;
+      }).join("");
+    }
+
+    function setSizeFilter(size) {
+      activeSizeFilter = size;
+      renderSizeFilterPills();
+      renderCalzados();
+    }
+
+    function scrollToSizeFilter() {
+      const anchor = document.getElementById("calzados-filter-anchor");
+      if (anchor) {
+        const topbarHeight = document.getElementById("topbar").offsetHeight || 0;
+        const y = anchor.getBoundingClientRect().top + window.scrollY - topbarHeight - 12;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      }
+    }
+
+    function renderCategoryProducts(categoryKey) {
+      const grid = document.getElementById(`grid-${categoryKey}`);
+      const items = CATALOGO_CATEGORIAS[categoryKey] || [];
+      const catLabel = CATEGORY_LABELS[categoryKey] || categoryKey;
+
+      grid.innerHTML = items.map((item, idx) => {
+        const num = String(idx + 1).padStart(2, "0");
+        const waText = encodeURIComponent(
+          `Hola FreeBall Sport, consulto por ${catLabel} (${item.brand} - ${item.model}, color ${item.color}, tamaño ${item.size})`
+        );
+        const waHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${waText}`;
+
+        return `
+          <article class="product-card">
+            ${createMediaHTML(item.image, `Foto #${num} · ${item.brand} ${item.model}`, "Completá `image` en el JS para cargar foto")}
+            <div class="card-body">
+              <p class="card-brand">${item.brand}</p>
+              <h3 class="card-model">${item.model}</h3>
+              <div class="meta-grid">
+                <div class="meta-pill">
+                  <span class="meta-label">Color</span>
+                  <span class="meta-value">${item.color}</span>
+                </div>
+                <div class="meta-pill">
+                  <span class="meta-label">Tamaño</span>
+                  <span class="meta-value">${item.size}</span>
+                </div>
+              </div>
+              <p class="card-desc">${item.description}</p>
+              <a class="btn-navy" href="${waHref}" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function navigateTo(screenId) {
+      const screens = document.querySelectorAll(".screen");
+      screens.forEach((sec) => sec.classList.remove("active"));
+
+      const target = document.getElementById(`screen-${screenId}`);
+      if (target) {
+        target.classList.add("active");
+      }
+
+      const topbar = document.getElementById("topbar");
+      if (screenId === "inicio") {
+        topbar.classList.remove("visible");
+      } else {
+        topbar.classList.add("visible");
+      }
+
+      const quickBtns = document.querySelectorAll(".quick-nav-btn");
+      quickBtns.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.screen === screenId);
+      });
+
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    // Inicialización de toda la SPA
+    document.addEventListener("DOMContentLoaded", () => {
+      renderHomeRubros();
+      renderSizeFilterPills();
+      renderCalzados();
+      renderCategoryProducts("indumentaria");
+      renderCategoryProducts("rodilleras");
+      renderCategoryProducts("mochilas");
+      renderCategoryProducts("accesorios");
+    });
+  </script>
+</body>
+</html>
